@@ -29,3 +29,9 @@ Homestead.json
 .env.production
 .phpactor.json
 auth.json
+
+# Arquivos locais e gerados
+/.idea/
+/.husky/_/
+/database/*.sqlite*
+/public/fonts-manifest.dev.json
