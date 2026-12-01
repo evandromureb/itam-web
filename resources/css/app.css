@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+@import '../../vendor/tallstackui/tallstackui/css/v4.css';
+
+@source '../views';
+@source '../../app/Providers/*.php';
+@source '../../vendor/tallstackui/tallstackui/**/*.php';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
+
+@custom-variant layout-boxed (body[data-layout='boxed'] &);
+
+@custom-variant sidebar-collapsible (body[data-sidebar='collapsible'] &);
+
+@custom-variant sidebar-light (body[data-theme='light'][data-sidebar-theme='light'] &);
+
+@plugin '@tailwindcss/forms';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-primary-50: #f4f7fb;
+    --color-primary-100: #e8eef6;
+    --color-primary-200: #d0dbeb;
+    --color-primary-300: #aebfd8;
+    --color-primary-400: #869bbd;
+    --color-primary-500: #677ea6;
+    --color-primary-600: #52678c;
+    --color-primary-700: #435373;
+    --color-primary-800: #3a4760;
+    --color-primary-900: #333d51;
+    --color-primary-950: #222836;
+
+    --color-secondary-50: #f8fafc;
+    --color-secondary-100: #f1f5f9;
+    --color-secondary-200: #e2e8f0;
+    --color-secondary-300: #cbd5e1;
+    --color-secondary-400: #94a3b8;
+    --color-secondary-500: #64748b;
+    --color-secondary-600: #475569;
+    --color-secondary-700: #334155;
+    --color-secondary-800: #1e293b;
+    --color-secondary-900: #0f172a;
+    --color-secondary-950: #020617;
+
+    --color-dark-50: #f8fafc;
+    --color-dark-100: #f1f5f9;
+    --color-dark-200: #e2e8f0;
+    --color-dark-300: #cbd5e1;
+    --color-dark-400: #94a3b8;
+    --color-dark-500: #64748b;
+    --color-dark-600: #475569;
+    --color-dark-700: #334155;
+    --color-dark-800: #1e293b;
+    --color-dark-900: #0f172a;
+    --color-dark-950: #020617;
+
+    /* red-500 do Tailwind fica neon e abaixo do contraste no card escuro */
+    --color-danger: #a33d3d;
+    --color-danger-border: #c56a6a;
+}
+
+.dark {
+    --color-danger: #f0a8a4;
+    --color-danger-border: #e39b96;
+}
+
+@layer utilities {
+    .text-red-500 {
+        color: var(--color-danger);
+    }
+}
