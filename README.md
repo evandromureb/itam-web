@@ -12,3 +12,10 @@
 - Usuário/senha: `sail` / `password` (`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` no `.env`)
 - Bucket `itam-web` (`AWS_BUCKET`), criado automaticamente pelo serviço `rustfs-init` ao subir os containers
 - `FILESYSTEM_DISK=s3` é o disco padrão; nos testes é `local` (`phpunit.xml`)
+
+## Git hooks (Husky)
+
+Instalados automaticamente pelo `npm install` (script `prepare`).
+
+- `pre-commit`: Pint (formata e readiciona os PHP do commit) e Larastan. A etapa do Rector está comentada até ele ser instalado.
+- `commit-msg`: recusa mensagens que mencionem IA e adiciona o prefixo `<branch>: `.
