@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cd9a81f91b257fbfc850b9ac6fc1b26a",
+    "content-hash": "38a96a447294fa5099949787e5c88d99",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1682,7 +1682,8 @@
                 "issues": "https://github.com/LaravelLegends/pt-br-validator/issues",
                 "source": "https://github.com/LaravelLegends/pt-br-validator/tree/13.0.0"
             },
-            "time": "2026-05-12T00:00:21+00:00"
+            "time": "2026-05-12T00:00:21+00:00",
+            "published-time": "2026-05-12T00:01:23+00:00"
         },
         {
             "name": "league/commonmark",
@@ -2354,6 +2355,73 @@
             "time": "2026-11-03T14:25:26+00:00"
         },
         {
+            "name": "livewire/flux",
+            "version": "v2.22.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/livewire/flux.git",
+                "reference": "e287c445e5266ada565a2fa7a0b356bd238e4f6e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/livewire/flux/zipball/e287c445e5266ada565a2fa7a0b356bd238e4f6e",
+                "reference": "e287c445e5266ada565a2fa7a0b356bd238e4f6e",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/console": "^10.0|^11.0|^12.0|^13.0",
+                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+                "illuminate/view": "^10.0|^11.0|^12.0|^13.0",
+                "laravel/prompts": "^0.1|^0.2|^0.3",
+                "livewire/livewire": "^3.7.4|^4.0|dev-main",
+                "php": "^8.1",
+                "symfony/console": "^6.0|^7.0|^8.0"
+            },
+            "conflict": {
+                "livewire/blaze": "<1.0.0-beta.2"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "aliases": {
+                        "Flux": "Flux\\Flux"
+                    },
+                    "providers": [
+                        "Flux\\FluxServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Flux\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Caleb Porzio",
+                    "email": "calebporzio@gmail.com"
+                }
+            ],
+            "description": "The official UI component library for Livewire.",
+            "keywords": [
+                "components",
+                "flux",
+                "laravel",
+                "livewire",
+                "ui"
+            ],
+            "support": {
+                "issues": "https://github.com/livewire/flux/issues",
+                "source": "https://github.com/livewire/flux/tree/v2.22.0"
+            },
+            "time": "2026-11-19T00:29:15+00:00",
+            "published-time": "2026-11-19T00:58:13+00:00"
+        },
+        {
             "name": "livewire/livewire",
             "version": "v4.4.13",
             "source": {
@@ -2427,7 +2495,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-14T16:10:01+00:00"
+            "time": "2026-12-14T16:10:01+00:00",
+            "published-time": "2026-12-14T16:12:11+00:00"
         },
         {
             "name": "monolog/monolog",
@@ -7376,7 +7445,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T11:33:53+00:00"
+            "time": "2026-12-04T11:33:53+00:00",
+            "published-time": "2026-12-04T15:03:20+00:00"
         },
         {
             "name": "laravel/agent-detector",
@@ -8002,7 +8072,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-03-06T11:03:14+00:00"
+            "time": "2025-03-06T11:03:14+00:00",
+            "published-time": "2025-03-10T11:13:13+00:00"
         },
         {
             "name": "mockery/mockery",
@@ -9719,7 +9790,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-15T12:04:34+00:00"
+            "time": "2026-12-15T12:04:34+00:00",
+            "published-time": "2026-12-15T12:04:41+00:00"
         },
         {
             "name": "sebastian/cli-parser",
@@ -11163,5 +11235,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
