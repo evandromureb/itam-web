@@ -7,13 +7,6 @@ namespace App\Support;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
-/**
- * Issues and verifies short numeric one-time codes.
- *
- * Codes are generated with a CSPRNG, stored only as an HMAC bound to the user and purpose,
- * expire after a short time, are single use, and are invalidated when a new code is issued
- * or when too many wrong guesses are made against them.
- */
 class OneTimeCode
 {
     private const int LOCK_SECONDS = 5;

@@ -11,26 +11,15 @@ use Illuminate\Validation\ValidationException;
 
 class AuthRateLimiter
 {
-    /**
-     * Each lockout of a progressive limit multiplies the next block window by this factor.
-     */
     public const int PROGRESSIVE_MULTIPLIER = 2;
 
-    /**
-     * Upper bound for a progressive block window.
-     */
     public const int MAX_DECAY_SECONDS = 3600;
 
-    /**
-     * How long previous lockouts are remembered to compute progressive windows.
-     */
     public const int LOCKOUT_MEMORY_SECONDS = 86400;
 
     public function __construct(private readonly SecurityLog $securityLog) {}
 
     /**
-     * Abort with a validation error on $field when any of the limits is exhausted.
-     *
      * @throws ValidationException
      */
     public function ensureIsNotRateLimited(string $field, AuthLimit ...$limits): void

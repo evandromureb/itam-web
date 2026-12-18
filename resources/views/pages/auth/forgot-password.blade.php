@@ -11,15 +11,12 @@ use Livewire\Component;
 
 new #[Layout('layouts::auth')] class extends Component
 {
-    /** Reset link requests allowed per IP. */
     public const int MAX_ATTEMPTS = 5;
 
-    /** Reset link requests allowed per email address, from any IP. */
     public const int EMAIL_MAX_ATTEMPTS = 3;
 
     public const int DECAY_SECONDS = 900;
 
-    /** Every request takes at least this long, so response time does not reveal whether the email exists. */
     public const int MINIMUM_RESPONSE_MICROSECONDS = 1_000_000;
 
     public string $email = '';

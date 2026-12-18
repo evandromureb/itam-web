@@ -6,9 +6,6 @@ namespace App\Support;
 
 use Illuminate\Support\Str;
 
-/**
- * A single rate limit applied to an authentication operation (e.g. "login per email and IP").
- */
 final readonly class AuthLimit
 {
     public function __construct(

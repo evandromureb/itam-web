@@ -15,7 +15,6 @@ use Livewire\Component;
 
 new #[Layout('layouts::auth')] class extends Component
 {
-    /** Wrong current passwords allowed per user (progressive block). */
     public const int MAX_ATTEMPTS = 5;
 
     public const int DECAY_SECONDS = 300;

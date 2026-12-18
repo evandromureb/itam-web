@@ -10,9 +10,6 @@ use Illuminate\Support\Timebox;
 
 abstract class TestCase extends BaseTestCase
 {
-    /**
-     * Response returned by the faked Have I Been Pwned API. Null means "not compromised".
-     */
     protected ?PromiseInterface $pwnedPasswordsResponse = null;
 
     protected function setUp(): void

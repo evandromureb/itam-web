@@ -9,25 +9,16 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Str;
 use Illuminate\Translation\PotentiallyTranslatedString;
 
-/**
- * Requires a first name and a last name (e.g. "Maria da Silva", "Jean-Luc O'Neil").
- */
 class FullName implements ValidationRule
 {
     public const int MIN_PART_LENGTH = 2;
 
     private const string PART_PATTERN = "/^\p{L}+(?:['’-]\p{L}+)*$/u";
 
-    /**
-     * Name particles that do not count as a first or last name on their own.
-     */
     private const array PARTICLES = [
         'da', 'das', 'de', 'del', 'della', 'der', 'di', 'do', 'dos', 'du', 'e', 'la', 'le', 'van', 'von', 'y',
     ];
 
-    /**
-     * Trim the name and collapse any sequence of whitespace into a single space.
-     */
     public static function normalize(mixed $value): string
     {
         return is_string($value) ? Str::squish($value) : '';

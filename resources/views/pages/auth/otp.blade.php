@@ -15,23 +15,18 @@ use Livewire\Component;
 
 new #[Layout('layouts::auth')] class extends Component
 {
-    /** Wrong codes allowed per user (progressive block). */
     public const int VERIFY_MAX_ATTEMPTS = 5;
 
     public const int VERIFY_DECAY_SECONDS = 300;
 
-    /** Wrong codes allowed per IP, for any user. */
     public const int VERIFY_IP_MAX_ATTEMPTS = 20;
 
     public const int VERIFY_IP_DECAY_SECONDS = 900;
 
-    /** Minimum interval between two code requests. */
     public const int RESEND_INTERVAL_SECONDS = 60;
 
-    /** Code requests allowed per user within the resend window. */
     public const int RESEND_MAX_ATTEMPTS = 5;
 
-    /** Code requests allowed per IP within the resend window. */
     public const int RESEND_IP_MAX_ATTEMPTS = 15;
 
     public const int RESEND_DECAY_SECONDS = 3600;

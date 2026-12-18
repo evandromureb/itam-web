@@ -10,12 +10,6 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
-/**
- * Checks passwords against the Have I Been Pwned range API (k-anonymity).
- *
- * Unlike the framework's NotPwnedVerifier, which treats API failures as "not compromised",
- * this verifier fails closed: when the check cannot be completed the password is rejected.
- */
 class FailClosedUncompromisedVerifier implements UncompromisedVerifier
 {
     public const string ENDPOINT = 'https://api.pwnedpasswords.com/range/';

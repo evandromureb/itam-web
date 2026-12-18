@@ -12,12 +12,10 @@ use Livewire\Component;
 
 new #[Layout('layouts::auth')] class extends Component
 {
-    /** Wrong passwords allowed per user (progressive block). */
     public const int MAX_ATTEMPTS = 5;
 
     public const int DECAY_SECONDS = 300;
 
-    /** Wrong passwords allowed per IP, for any user. */
     public const int IP_MAX_ATTEMPTS = 20;
 
     public const int IP_DECAY_SECONDS = 900;

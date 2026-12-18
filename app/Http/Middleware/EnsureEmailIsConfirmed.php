@@ -12,10 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Blocks users whose email was not confirmed by OTP: the session is ended and a
- * confirmation code is sent, so the user must enter it on the OTP screen.
- */
 class EnsureEmailIsConfirmed
 {
     public function __construct(

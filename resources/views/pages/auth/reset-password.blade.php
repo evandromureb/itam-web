@@ -16,7 +16,6 @@ use Livewire\Component;
 
 new #[Layout('layouts::auth')] class extends Component
 {
-    /** Failed reset attempts allowed per IP (progressive block). */
     public const int MAX_ATTEMPTS = 5;
 
     public const int DECAY_SECONDS = 900;

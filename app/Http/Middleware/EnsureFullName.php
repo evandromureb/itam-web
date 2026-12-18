@@ -10,11 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Normalizes the whitespace of a name field and rejects submissions without a first and last name.
- *
- * Usage: `->middleware('full-name')` or `->middleware('full-name:field_name')`.
- */
 class EnsureFullName
 {
     public const string DEFAULT_FIELD = 'name';

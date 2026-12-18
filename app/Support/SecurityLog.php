@@ -14,9 +14,6 @@ class SecurityLog
 {
     public const string CHANNEL = 'security';
 
-    /**
-     * Context keys that must never reach the logs.
-     */
     private const array SENSITIVE_KEYS = [
         'password',
         'password_confirmation',

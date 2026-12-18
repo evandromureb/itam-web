@@ -28,9 +28,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the user's initials.
-     */
     public function initials(): string
     {
         $initials = Str::initials($this->name, true);
@@ -40,9 +37,6 @@ class User extends Authenticatable
             : $initials;
     }
 
-    /**
-     * A changed email address must be confirmed again with a new OTP code.
-     */
     protected static function booted(): void
     {
         static::updating(function (User $user): void {
@@ -53,8 +47,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array

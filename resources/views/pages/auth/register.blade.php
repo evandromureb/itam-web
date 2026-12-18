@@ -13,12 +13,10 @@ use Livewire\Component;
 
 new #[Layout('layouts::auth')] class extends Component
 {
-    /** Registration submissions allowed per IP, valid or not. */
     public const int MAX_ATTEMPTS = 10;
 
     public const int DECAY_SECONDS = 600;
 
-    /** Accounts that can be created per IP. */
     public const int ACCOUNTS_MAX_ATTEMPTS = 3;
 
     public const int ACCOUNTS_DECAY_SECONDS = 3600;

@@ -10,8 +10,6 @@ use Illuminate\Support\Facades\Route;
 class Template
 {
     /**
-     * Resolve the URL of a navigation item, preferring an explicit href over a named route.
-     *
      * @param  array{href?: string|null, route?: string|null}  $item
      */
     public function href(array $item): string
@@ -28,8 +26,6 @@ class Template
     }
 
     /**
-     * Determine whether the current user may see a navigation item.
-     *
      * @param  array{can?: string|null}  $item
      */
     public function isAllowed(array $item): bool
@@ -44,9 +40,6 @@ class Template
     }
 
     /**
-     * Resolve the current page's heading and description from config('dashboard')
-     * by matching the active route against sidebar and auth entries.
-     *
      * @return array{title: ?string, heading: string, description: ?string}
      */
     public function currentPage(): array
@@ -64,9 +57,6 @@ class Template
     }
 
     /**
-     * Resolve the configured sidebar entries into nav and spacer sections,
-     * filtering unauthorized entries and empty groups/drops.
-     *
      * @param  array<int, array<string, mixed>>|null  $entries
      * @return array<int, array{type: 'nav', items: array<int, array<string, mixed>>}|array{type: 'spacer'}>
      */
@@ -108,8 +98,6 @@ class Template
     }
 
     /**
-     * Recursively find the first dashboard entry matching the current request route.
-     *
      * @param  array<int|string, mixed>  $entries
      * @return array<string, mixed>|null
      */
@@ -139,8 +127,6 @@ class Template
     }
 
     /**
-     * Normalize a sidebar entry (item, drop, or group), returning null if it has no visible children.
-     *
      * @param  array<string, mixed>  $entry
      * @return array<string, mixed>|null
      */
@@ -185,8 +171,6 @@ class Template
     }
 
     /**
-     * Extract the child entries of a sidebar entry, ignoring anything that is not an array.
-     *
      * @param  array<string, mixed>  $entry
      * @return array<int, array<string, mixed>>
      */
