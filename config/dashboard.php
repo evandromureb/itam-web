@@ -58,12 +58,25 @@ return [
         ],
     ],
 
+    'otp' => [
+        'enabled' => true,
+        'length' => 6,
+        'expires_in' => 10,
+        'max_attempts' => 5,
+    ],
+
     'auth' => [
         'login' => [
             'route' => 'login',
             'title' => 'Sign in',
             'heading' => 'Access your account',
             'description' => 'Sign in with your email and password.',
+        ],
+        'login-otp' => [
+            'route' => 'login.otp',
+            'title' => 'Verification code',
+            'heading' => 'Confirm your identity',
+            'description' => 'Enter the code we sent to your email.',
         ],
         'register' => [
             'route' => 'register',
@@ -83,17 +96,17 @@ return [
             'heading' => 'Reset password',
             'description' => 'Create a new password to access your account.',
         ],
-        'verify-email' => [
-            'route' => 'verification.*',
-            'title' => 'Confirm your email',
-            'heading' => 'Confirm your email',
-            'description' => 'We sent a confirmation link to your email.',
-        ],
         'change-password' => [
             'route' => 'password.change',
             'title' => 'Change password',
             'heading' => 'Change password',
-            'description' => 'Enter your current password and set a new one.',
+            'description' => 'Set a new password for your account.',
+        ],
+        'confirm-password' => [
+            'route' => 'password.confirm',
+            'title' => 'Confirm password',
+            'heading' => 'Confirm your password',
+            'description' => 'This is a secure area. Please confirm your password before continuing.',
         ],
         'logout' => [
             'route' => 'logout',

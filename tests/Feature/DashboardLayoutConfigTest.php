@@ -2,6 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Models\User;
+
+beforeEach(function (): void {
+    $this->actingAs(User::factory()->create());
+});
+
 test('pwa mode adds wire navigate to sidebar links', function (): void {
     config([
         'dashboard.config.pwa_mode' => true,
