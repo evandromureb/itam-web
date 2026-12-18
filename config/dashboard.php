@@ -61,7 +61,7 @@ return [
     'otp' => [
         'enabled' => true,
         'length' => 6,
-        'expires_in' => 10,
+        'expires_in' => 5,
         'max_attempts' => 5,
     ],
 

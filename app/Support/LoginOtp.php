@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Models\User;
+use App\Notifications\EmailConfirmationOtpNotification;
 use App\Notifications\LoginOtpNotification;
 
 class LoginOtp
@@ -57,8 +58,11 @@ class LoginOtp
     public function send(User $user): void
     {
         $code = $this->oneTimeCode->issue($user, self::PURPOSE);
+        $expiresInMinutes = $this->oneTimeCode->expiresInMinutes();
 
-        $user->notify(new LoginOtpNotification($code, $this->oneTimeCode->expiresInMinutes()));
+        $user->notify($user->hasVerifiedEmail()
+            ? new LoginOtpNotification($code, $expiresInMinutes)
+            : new EmailConfirmationOtpNotification($code, $expiresInMinutes));
     }
 
     public function verify(User $user, string $code): bool

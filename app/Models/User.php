@@ -41,6 +41,18 @@ class User extends Authenticatable
     }
 
     /**
+     * A changed email address must be confirmed again with a new OTP code.
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (User $user): void {
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+        });
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
