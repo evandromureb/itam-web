@@ -8,3 +8,110 @@
 	--font-sans: Inter, sans-serif;
 }
 @custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * content_centralizer:
+ * - centraliza blocos (div/card/grid) preservando o tamanho (inclusive col-span-*)
+ * - texto solto e conteúdo interno permanecem alinhados à esquerda
+ */
+[data-content-centralizer] {
+	text-align: start;
+}
+
+[data-content-centralizer] > * {
+	width: 100%;
+	max-width: 72rem;
+	margin-inline: auto;
+	text-align: start;
+}
+
+[data-content-centralizer] > * > :where(div, section, article, aside, form, table, ul, ol, nav, [data-flux-card]) {
+	margin-inline: auto;
+	text-align: start;
+}
+
+[data-content-centralizer] .grid-cols-12 {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+[data-content-centralizer] .grid-cols-12 > * {
+	--cc-gap: 1rem;
+	--cc-span: 12;
+	width: calc((100% + var(--cc-gap)) * var(--cc-span) / 12 - var(--cc-gap));
+	text-align: start;
+}
+
+[data-content-centralizer] .grid-cols-12 > .col-span-1 { --cc-span: 1; }
+[data-content-centralizer] .grid-cols-12 > .col-span-2 { --cc-span: 2; }
+[data-content-centralizer] .grid-cols-12 > .col-span-3 { --cc-span: 3; }
+[data-content-centralizer] .grid-cols-12 > .col-span-4 { --cc-span: 4; }
+[data-content-centralizer] .grid-cols-12 > .col-span-5 { --cc-span: 5; }
+[data-content-centralizer] .grid-cols-12 > .col-span-6 { --cc-span: 6; }
+[data-content-centralizer] .grid-cols-12 > .col-span-7 { --cc-span: 7; }
+[data-content-centralizer] .grid-cols-12 > .col-span-8 { --cc-span: 8; }
+[data-content-centralizer] .grid-cols-12 > .col-span-9 { --cc-span: 9; }
+[data-content-centralizer] .grid-cols-12 > .col-span-10 { --cc-span: 10; }
+[data-content-centralizer] .grid-cols-12 > .col-span-11 { --cc-span: 11; }
+[data-content-centralizer] .grid-cols-12 > .col-span-12 { --cc-span: 12; }
+
+@media (width >= 40rem) {
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-1 { --cc-span: 1; }
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-2 { --cc-span: 2; }
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-3 { --cc-span: 3; }
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-4 { --cc-span: 4; }
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-5 { --cc-span: 5; }
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-6 { --cc-span: 6; }
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-7 { --cc-span: 7; }
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-8 { --cc-span: 8; }
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-9 { --cc-span: 9; }
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-10 { --cc-span: 10; }
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-11 { --cc-span: 11; }
+	[data-content-centralizer] .grid-cols-12 > .sm\:col-span-12 { --cc-span: 12; }
+}
+
+@media (width >= 48rem) {
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-1 { --cc-span: 1; }
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-2 { --cc-span: 2; }
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-3 { --cc-span: 3; }
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-4 { --cc-span: 4; }
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-5 { --cc-span: 5; }
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-6 { --cc-span: 6; }
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-7 { --cc-span: 7; }
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-8 { --cc-span: 8; }
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-9 { --cc-span: 9; }
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-10 { --cc-span: 10; }
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-11 { --cc-span: 11; }
+	[data-content-centralizer] .grid-cols-12 > .md\:col-span-12 { --cc-span: 12; }
+}
+
+@media (width >= 64rem) {
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-1 { --cc-span: 1; }
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-2 { --cc-span: 2; }
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-3 { --cc-span: 3; }
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-4 { --cc-span: 4; }
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-5 { --cc-span: 5; }
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-6 { --cc-span: 6; }
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-7 { --cc-span: 7; }
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-8 { --cc-span: 8; }
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-9 { --cc-span: 9; }
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-10 { --cc-span: 10; }
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-11 { --cc-span: 11; }
+	[data-content-centralizer] .grid-cols-12 > .lg\:col-span-12 { --cc-span: 12; }
+}
+
+@media (width >= 80rem) {
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-1 { --cc-span: 1; }
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-2 { --cc-span: 2; }
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-3 { --cc-span: 3; }
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-4 { --cc-span: 4; }
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-5 { --cc-span: 5; }
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-6 { --cc-span: 6; }
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-7 { --cc-span: 7; }
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-8 { --cc-span: 8; }
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-9 { --cc-span: 9; }
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-10 { --cc-span: 10; }
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-11 { --cc-span: 11; }
+	[data-content-centralizer] .grid-cols-12 > .xl\:col-span-12 { --cc-span: 12; }
+}

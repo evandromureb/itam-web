@@ -1,22 +1,17 @@
+
+@php
+	$boxed = config('dashboard.config.layout_boxed');
+@endphp
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-        <title>{{ $title ?? config('app.name') }}</title>
-		<link rel="preconnect" href="https://fonts.bunny.net">
-		<link href="https://fonts.bunny.net/css?family=inter:400,500,600&display=swap" rel="stylesheet" />
-
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-		@fluxAppearance
-        @livewireStyles
-    </head>
-    <body>
-        {{ $slot }}
-
-        @livewireScripts
-		@fluxScripts
-    </body>
+	<x-layouts::dash.base.head :title="$title ?? null" />
+	<body class="min-h-screen bg-white dark:bg-zinc-800 antialiased @if($boxed) container mx-auto @endif">
+		<x-layouts::dash.sidebar._sidebar />
+		<x-layouts::dash.header._header />
+		<flux:main :data-content-centralizer="config('dashboard.config.content_centralizer') ? true : null">
+			{{ $slot }}
+		</flux:main>
+		<x-layouts::dash.base.script />
+	</body>
 </html>
