@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ApplySystemSettings;
+use App\Http\Middleware\ApplyUserSettings;
 use App\Http\Middleware\EnsureEmailIsConfirmed;
 use App\Http\Middleware\EnsureFullName;
 use App\Http\Middleware\EnsurePasswordIsChanged;
@@ -18,7 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(prepend: [
+        $middleware->web(append: [
+            ApplyUserSettings::class,
+        ], prepend: [
             ApplySystemSettings::class,
         ]);
 

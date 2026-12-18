@@ -26,6 +26,9 @@ Route::middleware(['auth', 'auth.session', 'not.locked', 'track.activity'])->gro
         Route::livewire('/change-password', 'pages::auth.change-password')
             ->name('password.change');
 
+        Route::livewire('/preferences', 'pages::preferences')
+            ->name('preferences');
+
         Route::livewire('/settings', 'settings::settings')
             ->middleware('password.confirm')
             ->name('settings');

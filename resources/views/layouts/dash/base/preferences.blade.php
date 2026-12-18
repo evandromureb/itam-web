@@ -23,3 +23,40 @@
 		} catch {}
 	</script>
 @endif
+
+@auth
+	<script>
+		window.ItamUserPreferences = {
+			sync(key, marker, value) {
+				if (value === null) {
+					localStorage.removeItem(marker);
+
+					return false;
+				}
+
+				if (localStorage.getItem(marker) === value) {
+					return false;
+				}
+
+				localStorage.setItem(key, value);
+				localStorage.setItem(marker, value);
+
+				return true;
+			},
+			apply({ theme, sidebarCollapsed }) {
+				try {
+					if (this.sync('flux.appearance', 'itam.user-theme', theme) && window.Flux) {
+						window.Flux.appearance = theme;
+					}
+
+					this.sync('flux-sidebar-collapsed-desktop', 'itam.user-sidebar', sidebarCollapsed === null ? null : String(sidebarCollapsed));
+				} catch {}
+			},
+		};
+
+		window.ItamUserPreferences.apply(@js([
+			'theme' => auth()->user()->settings->theme,
+			'sidebarCollapsed' => auth()->user()->settings->sidebar_collapsed,
+		]));
+	</script>
+@endauth
