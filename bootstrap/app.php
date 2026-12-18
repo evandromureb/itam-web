@@ -3,6 +3,9 @@
 use App\Http\Middleware\ApplySystemSettings;
 use App\Http\Middleware\EnsureEmailIsConfirmed;
 use App\Http\Middleware\EnsureFullName;
+use App\Http\Middleware\EnsurePasswordIsChanged;
+use App\Http\Middleware\EnsureUserIsNotLocked;
+use App\Http\Middleware\TrackUserActivity;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'full-name' => EnsureFullName::class,
             'email.confirmed' => EnsureEmailIsConfirmed::class,
+            'not.locked' => EnsureUserIsNotLocked::class,
+            'password.changed' => EnsurePasswordIsChanged::class,
+            'track.activity' => TrackUserActivity::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

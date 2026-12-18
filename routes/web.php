@@ -10,10 +10,10 @@ Route::middleware('guest')->group(function (): void {
     Route::livewire('/reset-password/{token}', 'pages::auth.reset-password')->name('password.reset');
 });
 
-Route::middleware(['auth', 'auth.session'])->group(function (): void {
+Route::middleware(['auth', 'auth.session', 'not.locked', 'track.activity'])->group(function (): void {
     Route::livewire('/logout', 'pages::auth.logout')->name('logout');
 
-    Route::middleware('email.confirmed')->group(function (): void {
+    Route::middleware(['email.confirmed', 'password.changed'])->group(function (): void {
         Route::livewire('/confirm-password', 'pages::auth.confirm-password')->name('password.confirm');
 
         Route::livewire('/', 'pages::dashboard')->name('dashboard');

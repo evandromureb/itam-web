@@ -22,6 +22,13 @@ class LoginOtp
         return SystemSetting::currentOrNull()->otp_enabled ?? (bool) config('dashboard.otp.enabled', true);
     }
 
+    public function isRequiredFor(User $user): bool
+    {
+        return $this->isEnabled()
+            || $user->two_factor_enabled
+            || ($this->requiresEmailConfirmation() && ! $user->hasVerifiedEmail());
+    }
+
     public function requiresEmailConfirmation(): bool
     {
         return SystemSetting::currentOrNull()->require_email_verification ?? true;
@@ -52,7 +59,7 @@ class LoginOtp
         $id = session()->get(self::SESSION_KEY.'.id');
 
         return is_int($id) || is_string($id)
-            ? User::query()->whereKey($id)->first()
+            ? User::query()->whereKey($id)->where('locked_user', false)->first()
             : null;
     }
 

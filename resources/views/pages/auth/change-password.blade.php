@@ -50,8 +50,15 @@ new #[Layout('layouts::auth')] class extends Component
 
         $rateLimiter->clear($limit);
 
+        if ($user->hasUsedPassword($validated['password'])) {
+            throw ValidationException::withMessages([
+                'password' => __('This password was used recently. Choose a different one.'),
+            ]);
+        }
+
         $user->forceFill([
             'password' => $validated['password'],
+            'force_password_change' => false,
             'remember_token' => Str::random(60),
         ])->save();
 
