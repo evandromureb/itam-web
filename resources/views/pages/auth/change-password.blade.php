@@ -1,47 +1,95 @@
 <?php
 
 use App\Models\User;
+use App\Support\AuthLimit;
+use App\Support\AuthRateLimiter;
+use App\Support\SecurityLog;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 new #[Layout('layouts::auth')] class extends Component
 {
+    /** Wrong current passwords allowed per user (progressive block). */
+    public const int MAX_ATTEMPTS = 5;
+
+    public const int DECAY_SECONDS = 300;
+
+    public string $current_password = '';
+
     public string $password = '';
 
     public string $password_confirmation = '';
 
-    public bool $passwordChanged = false;
-
-    public function updatePassword(): void
+    public function updatePassword(AuthRateLimiter $rateLimiter, SecurityLog $securityLog): void
     {
-        $validated = $this->validate([
-            'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
-        ]);
-
         /** @var User $user */
         $user = Auth::user();
-        $user->update(['password' => $validated['password']]);
+        $limit = new AuthLimit('change-password', (string) $user->getKey(), self::MAX_ATTEMPTS, self::DECAY_SECONDS, progressive: true);
 
-        $this->reset('password', 'password_confirmation');
-        $this->passwordChanged = true;
+        $rateLimiter->ensureIsNotRateLimited('current_password', $limit);
+
+        $validated = $this->validate([
+            'current_password' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'confirmed', 'different:current_password', Rules\Password::defaults()],
+        ]);
+
+        if (! Hash::check($validated['current_password'], $user->getAuthPassword())) {
+            $rateLimiter->hit($limit);
+
+            $securityLog->warning('auth.password.change_failed');
+
+            throw ValidationException::withMessages([
+                'current_password' => __('auth.password'),
+            ]);
+        }
+
+        $rateLimiter->clear($limit);
+
+        $user->forceFill([
+            'password' => $validated['password'],
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        $securityLog->info('auth.password.changed');
+
+        Auth::guard('web')->logout();
+
+        Session::invalidate();
+        Session::regenerateToken();
+        Session::flash('status', __('Your password has been changed. Please sign in again with your new password.'));
+
+        $this->redirectRoute('login');
     }
 };
 ?>
 
 <div class="flex flex-col gap-6">
-	@if ($passwordChanged)
-		<flux:callout variant="success" icon="check-circle" :heading="__('Your password has been changed.')" role="status" />
-	@endif
 
 	<form wire:submit="updatePassword" class="flex flex-col gap-6">
 		<flux:input
-			wire:model="password"
-			:label="__('New password')"
+			wire:model="current_password"
+			:label="__('Current password')"
 			type="password"
 			required
 			autofocus
+			autocomplete="current-password"
+			:placeholder="__('Current password')"
+			viewable
+		/>
+
+		<flux:input
+			wire:model="password"
+			:label="__('New password')"
+			:description:trailing="__('Between 10 and 64 characters, with uppercase and lowercase letters, numbers and symbols.')"
+			type="password"
+			required
+			maxlength="64"
 			autocomplete="new-password"
 			:placeholder="__('New password')"
 			viewable

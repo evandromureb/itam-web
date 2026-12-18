@@ -1,10 +1,11 @@
 <?php
 
 use App\Models\User;
+use App\Support\AuthLimit;
+use App\Support\AuthRateLimiter;
 use App\Support\LoginOtp;
-use Illuminate\Auth\Events\Lockout;
+use App\Support\SecurityLog;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -13,36 +14,50 @@ use Livewire\Component;
 
 new #[Layout('layouts::auth')] class extends Component
 {
+    /** Failed attempts allowed for the same email from the same IP (progressive block). */
+    public const int MAX_ATTEMPTS = 5;
+
+    public const int DECAY_SECONDS = 60;
+
+    /** Failed attempts allowed from the same IP for any email (credential stuffing). */
+    public const int IP_MAX_ATTEMPTS = 20;
+
+    public const int IP_DECAY_SECONDS = 600;
+
     public string $email = '';
 
     public string $password = '';
 
     public bool $remember = false;
 
-    public function login(LoginOtp $loginOtp): void
+    public function login(LoginOtp $loginOtp, AuthRateLimiter $rateLimiter, SecurityLog $securityLog): void
     {
         $this->validate([
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => ['required', 'string', 'max:255'],
         ]);
 
-        $this->ensureIsNotRateLimited();
+        $rateLimiter->ensureIsNotRateLimited('email', $this->accountLimit(), $this->ipLimit());
 
         if (! Auth::validate(['email' => $this->email, 'password' => $this->password])) {
-            RateLimiter::hit($this->throttleKey());
+            $rateLimiter->hit($this->accountLimit(), $this->ipLimit());
+
+            $securityLog->warning('auth.login.failed', ['email' => Str::lower($this->email)]);
 
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
             ]);
         }
 
-        RateLimiter::clear($this->throttleKey());
+        $rateLimiter->clear($this->accountLimit());
 
         /** @var User $user */
         $user = Auth::getLastAttempted();
 
         if ($loginOtp->isEnabled() || ! $user->hasVerifiedEmail()) {
             $loginOtp->start($user, $this->remember);
+
+            $securityLog->info('auth.login.otp_challenge_sent', ['user_id' => $user->getKey()]);
 
             $this->redirectRoute('login.otp', navigate: true);
 
@@ -52,30 +67,19 @@ new #[Layout('layouts::auth')] class extends Component
         Auth::login($user, $this->remember);
         Session::regenerate();
 
+        $securityLog->info('auth.login.succeeded', ['method' => 'password']);
+
         $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
     }
 
-    private function ensureIsNotRateLimited(): void
+    private function accountLimit(): AuthLimit
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
-            return;
-        }
-
-        event(new Lockout(request()));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
-
-        throw ValidationException::withMessages([
-            'email' => __('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
-        ]);
+        return new AuthLimit('login', $this->email.'|'.request()->ip(), self::MAX_ATTEMPTS, self::DECAY_SECONDS, progressive: true);
     }
 
-    private function throttleKey(): string
+    private function ipLimit(): AuthLimit
     {
-        return Str::transliterate(Str::lower($this->email).'|'.request()->ip());
+        return new AuthLimit('login-ip', (string) request()->ip(), self::IP_MAX_ATTEMPTS, self::IP_DECAY_SECONDS);
     }
 };
 ?>

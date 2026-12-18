@@ -1,16 +1,28 @@
 <?php
 
 use App\Models\User;
+use App\Rules\FullName;
+use App\Support\AuthLimit;
+use App\Support\AuthRateLimiter;
 use App\Support\LoginOtp;
+use App\Support\SecurityLog;
 use Illuminate\Auth\Events\Registered;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules;
-use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 new #[Layout('layouts::auth')] class extends Component
 {
+    /** Registration submissions allowed per IP, valid or not. */
+    public const int MAX_ATTEMPTS = 10;
+
+    public const int DECAY_SECONDS = 600;
+
+    /** Accounts that can be created per IP. */
+    public const int ACCOUNTS_MAX_ATTEMPTS = 3;
+
+    public const int ACCOUNTS_DECAY_SECONDS = 3600;
+
     public string $name = '';
 
     public string $email = '';
@@ -25,25 +37,25 @@ new #[Layout('layouts::auth')] class extends Component
 
     public bool $accept_privacy = false;
 
-    public function register(LoginOtp $loginOtp): void
+    public function register(LoginOtp $loginOtp, AuthRateLimiter $rateLimiter, SecurityLog $securityLog): void
     {
-        $throttleKey = 'register:'.request()->ip();
+        $attemptsLimit = new AuthLimit('register', (string) request()->ip(), self::MAX_ATTEMPTS, self::DECAY_SECONDS);
+        $accountsLimit = new AuthLimit('register-accounts', (string) request()->ip(), self::ACCOUNTS_MAX_ATTEMPTS, self::ACCOUNTS_DECAY_SECONDS);
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            throw ValidationException::withMessages([
-                'email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($throttleKey)]),
-            ]);
-        }
+        $rateLimiter->ensureIsNotRateLimited('email', $attemptsLimit, $accountsLimit);
+        $rateLimiter->hit($attemptsLimit);
+
+        $this->name = FullName::normalize($this->name);
 
         $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', new FullName],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'confirmed', 'unique:'.User::class],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
             'accept_terms' => ['accepted'],
             'accept_privacy' => ['accepted'],
         ]);
 
-        RateLimiter::hit($throttleKey, 3600);
+        $rateLimiter->hit($accountsLimit);
 
         $user = User::query()->create([
             'name' => $validated['name'],
@@ -53,7 +65,11 @@ new #[Layout('layouts::auth')] class extends Component
 
         event(new Registered($user));
 
+        session()->forget('url.intended');
+
         $loginOtp->start($user, false);
+
+        $securityLog->info('auth.registered', ['user_id' => $user->getKey()]);
 
         $this->redirectRoute('login.otp', navigate: true);
     }
@@ -64,12 +80,13 @@ new #[Layout('layouts::auth')] class extends Component
 	<form wire:submit="register" class="flex flex-col gap-6">
 		<flux:input
 			wire:model="name"
-			:label="__('Name')"
+			:label="__('Full name')"
 			type="text"
 			required
 			autofocus
 			autocomplete="name"
-			:placeholder="__('Full name')"
+			maxlength="255"
+			:placeholder="__('First and last name')"
 		/>
 
 		<flux:input
@@ -93,8 +110,10 @@ new #[Layout('layouts::auth')] class extends Component
 		<flux:input
 			wire:model="password"
 			:label="__('Password')"
+			:description:trailing="__('Between 10 and 64 characters, with uppercase and lowercase letters, numbers and symbols.')"
 			type="password"
 			required
+			maxlength="64"
 			autocomplete="new-password"
 			:placeholder="__('Password')"
 			viewable
