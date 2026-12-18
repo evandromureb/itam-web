@@ -28,9 +28,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the user's initials.
-     */
     public function initials(): string
     {
         $initials = Str::initials($this->name, true);
@@ -40,9 +37,16 @@ class User extends Authenticatable
             : $initials;
     }
 
+    protected static function booted(): void
+    {
+        static::updating(function (User $user): void {
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+        });
+    }
+
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array

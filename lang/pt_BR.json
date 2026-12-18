@@ -256,5 +256,15 @@
   "Internal server error": "Erro interno do servidor",
   "Something went wrong on our side while processing your request. Please try again in a few moments.": "Algo deu errado do nosso lado ao processar sua solicitação. Tente novamente em alguns instantes.",
   "Service temporarily unavailable": "Serviço temporariamente indisponível",
-  "The system is temporarily unavailable for maintenance or high load. Please try again shortly.": "O sistema está temporariamente indisponível para manutenção ou alta demanda. Tente novamente em breve."
+  "The system is temporarily unavailable for maintenance or high load. Please try again shortly.": "O sistema está temporariamente indisponível para manutenção ou alta demanda. Tente novamente em breve.",
+  "Too many attempts. For your security, access was temporarily blocked. Try again in :time.": "Muitas tentativas. Por segurança, o acesso foi bloqueado temporariamente. Tente novamente em :time.",
+  "Please wait :time before requesting a new code.": "Aguarde :time antes de solicitar um novo código.",
+  "We could not verify the security of this password right now. Please try again in a few minutes.": "Não foi possível verificar a segurança desta senha agora. Tente novamente em alguns minutos.",
+  "The :attribute may only contain letters, spaces, apostrophes and hyphens.": "O campo :attribute deve conter apenas letras, espaços, apóstrofos e hifens.",
+  "Please enter your full name (first and last name).": "Informe seu nome completo (nome e sobrenome).",
+  "First and last name": "Nome e sobrenome",
+  "Between 10 and 64 characters, with uppercase and lowercase letters, numbers and symbols.": "De 10 a 64 caracteres, com letras maiúsculas e minúsculas, números e símbolos.",
+  "Use the code below to confirm your email address:": "Use o código abaixo para confirmar seu endereço de e-mail:",
+  "Your email confirmation code": "Seu código de confirmação de e-mail",
+  "Your password has been changed. Please sign in again with your new password.": "Sua senha foi alterada. Faça login novamente com a nova senha."
 }

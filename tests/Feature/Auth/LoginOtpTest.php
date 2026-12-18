@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Notifications\EmailConfirmationOtpNotification;
 use App\Notifications\LoginOtpNotification;
 use App\Support\LoginOtp;
 use Illuminate\Auth\Events\Verified;
@@ -27,8 +28,9 @@ function startOtpChallenge(User $user): string
 function lastOtpCode(User $user): string
 {
     $code = '';
+    $notificationClass = $user->hasVerifiedEmail() ? LoginOtpNotification::class : EmailConfirmationOtpNotification::class;
 
-    Notification::assertSentTo($user, LoginOtpNotification::class, function (LoginOtpNotification $notification) use (&$code): bool {
+    Notification::assertSentTo($user, $notificationClass, function (LoginOtpNotification|EmailConfirmationOtpNotification $notification) use (&$code): bool {
         $code = $notification->code;
 
         return true;
@@ -151,4 +153,37 @@ test('a new code can be requested once per minute', function (): void {
         ->assertHasErrors('code');
 
     Notification::assertSentToTimes($user, LoginOtpNotification::class, 2);
+});
+
+test('an expired code does not complete the sign in', function (): void {
+    $user = User::factory()->create();
+    $code = startOtpChallenge($user);
+
+    $this->travel(config('dashboard.otp.expires_in'))->minutes();
+    $this->travel(1)->second();
+
+    Livewire::test('pages::auth.otp')
+        ->set('code', $code)
+        ->call('verify')
+        ->assertHasErrors('code')
+        ->assertNoRedirect();
+
+    $this->assertGuest();
+});
+
+test('the number of codes that can be requested during a sign in is limited', function (): void {
+    $user = User::factory()->create();
+    startOtpChallenge($user);
+
+    $component = Livewire::test('pages::auth.otp');
+    $interval = $component->instance()::RESEND_INTERVAL_SECONDS;
+
+    foreach (range(1, $component->instance()::RESEND_MAX_ATTEMPTS) as $attempt) {
+        $component->call('resend')->assertHasNoErrors();
+        $this->travel($interval + 1)->seconds();
+    }
+
+    $component->call('resend')->assertHasErrors('code');
+
+    Notification::assertSentToTimes($user, LoginOtpNotification::class, $component->instance()::RESEND_MAX_ATTEMPTS + 1);
 });

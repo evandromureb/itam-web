@@ -1,10 +1,12 @@
 <?php
 
 use App\Models\User;
+use App\Support\AuthLimit;
+use App\Support\AuthRateLimiter;
 use App\Support\LoginOtp;
+use App\Support\SecurityLog;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -13,6 +15,22 @@ use Livewire\Component;
 
 new #[Layout('layouts::auth')] class extends Component
 {
+    public const int VERIFY_MAX_ATTEMPTS = 5;
+
+    public const int VERIFY_DECAY_SECONDS = 300;
+
+    public const int VERIFY_IP_MAX_ATTEMPTS = 20;
+
+    public const int VERIFY_IP_DECAY_SECONDS = 900;
+
+    public const int RESEND_INTERVAL_SECONDS = 60;
+
+    public const int RESEND_MAX_ATTEMPTS = 5;
+
+    public const int RESEND_IP_MAX_ATTEMPTS = 15;
+
+    public const int RESEND_DECAY_SECONDS = 3600;
+
     public string $code = '';
 
     public string $status = '';
@@ -31,7 +49,7 @@ new #[Layout('layouts::auth')] class extends Component
         $this->length = $loginOtp->length();
     }
 
-    public function verify(LoginOtp $loginOtp): void
+    public function verify(LoginOtp $loginOtp, AuthRateLimiter $rateLimiter, SecurityLog $securityLog): void
     {
         $this->validate([
             'code' => ['required', 'string', 'digits:'.$loginOtp->length()],
@@ -43,16 +61,14 @@ new #[Layout('layouts::auth')] class extends Component
             return;
         }
 
-        $throttleKey = 'login-otp:'.$user->getKey();
+        $limits = $this->verifyLimits($user);
 
-        if (RateLimiter::tooManyAttempts($throttleKey, $loginOtp->maxAttempts())) {
-            throw ValidationException::withMessages([
-                'code' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($throttleKey)]),
-            ]);
-        }
+        $rateLimiter->ensureIsNotRateLimited('code', ...$limits);
 
         if (! $loginOtp->verify($user, $this->code)) {
-            RateLimiter::hit($throttleKey);
+            $rateLimiter->hit(...$limits);
+
+            $securityLog->warning('auth.otp.failed', ['user_id' => $user->getKey(), 'purpose' => 'login']);
 
             $this->reset('code');
 
@@ -61,22 +77,26 @@ new #[Layout('layouts::auth')] class extends Component
             ]);
         }
 
-        RateLimiter::clear($throttleKey);
+        $rateLimiter->clear($limits[0]);
 
         $remember = $loginOtp->shouldRemember();
         $loginOtp->clear();
 
         if (! $user->hasVerifiedEmail() && $user->markEmailAsVerified()) {
             event(new Verified($user));
+
+            $securityLog->info('auth.email.verified', ['user_id' => $user->getKey()]);
         }
 
         Auth::login($user, $remember);
         Session::regenerate();
 
+        $securityLog->info('auth.login.succeeded', ['method' => 'otp']);
+
         $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
     }
 
-    public function resend(LoginOtp $loginOtp): void
+    public function resend(LoginOtp $loginOtp, AuthRateLimiter $rateLimiter, SecurityLog $securityLog): void
     {
         $user = $this->pendingUserOrRedirect($loginOtp);
 
@@ -84,23 +104,41 @@ new #[Layout('layouts::auth')] class extends Component
             return;
         }
 
-        $throttleKey = 'login-otp-resend:'.$user->getKey();
+        $limits = $this->resendLimits($user);
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 1)) {
-            $this->addError('code', __('Please wait :seconds seconds before requesting a new code.', [
-                'seconds' => RateLimiter::availableIn($throttleKey),
-            ]));
-
-            return;
-        }
-
-        RateLimiter::hit($throttleKey);
+        $rateLimiter->ensureIsNotRateLimited('code', ...$limits);
+        $rateLimiter->hit(...$limits);
 
         $loginOtp->send($user);
+
+        $securityLog->info('auth.otp.resent', ['user_id' => $user->getKey(), 'purpose' => 'login']);
 
         $this->reset('code');
         $this->resetErrorBag();
         $this->status = __('A new code has been sent to your email.');
+    }
+
+    /**
+     * @return array{0: AuthLimit, 1: AuthLimit}
+     */
+    private function verifyLimits(User $user): array
+    {
+        return [
+            new AuthLimit('login-otp', (string) $user->getKey(), self::VERIFY_MAX_ATTEMPTS, self::VERIFY_DECAY_SECONDS, progressive: true),
+            new AuthLimit('login-otp-ip', (string) request()->ip(), self::VERIFY_IP_MAX_ATTEMPTS, self::VERIFY_IP_DECAY_SECONDS),
+        ];
+    }
+
+    /**
+     * @return array<int, AuthLimit>
+     */
+    private function resendLimits(User $user): array
+    {
+        return [
+            new AuthLimit('login-otp-resend-interval', (string) $user->getKey(), 1, self::RESEND_INTERVAL_SECONDS, message: 'Please wait :time before requesting a new code.'),
+            new AuthLimit('login-otp-resend', (string) $user->getKey(), self::RESEND_MAX_ATTEMPTS, self::RESEND_DECAY_SECONDS),
+            new AuthLimit('login-otp-resend-ip', (string) request()->ip(), self::RESEND_IP_MAX_ATTEMPTS, self::RESEND_DECAY_SECONDS),
+        ];
     }
 
     private function pendingUserOrRedirect(LoginOtp $loginOtp): ?User
