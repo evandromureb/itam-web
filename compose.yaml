@@ -103,13 +103,16 @@ services:
             - rustfs
         entrypoint: >-
             sh -c "until aws s3api list-buckets > /dev/null; do sleep 2; done;
-            aws s3api head-bucket --bucket $${AWS_BUCKET} 2> /dev/null || aws s3api create-bucket --bucket $${AWS_BUCKET}"
+            aws s3api head-bucket --bucket $${AWS_BUCKET} 2> /dev/null || aws s3api create-bucket --bucket $${AWS_BUCKET};
+            aws s3api head-bucket --bucket $${AWS_SETTINGS_BUCKET} 2> /dev/null || aws s3api create-bucket --bucket $${AWS_SETTINGS_BUCKET};
+            aws s3api put-bucket-policy --bucket $${AWS_SETTINGS_BUCKET} --policy '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":[\"*\"]},\"Action\":[\"s3:GetObject\"],\"Resource\":[\"arn:aws:s3:::'$${AWS_SETTINGS_BUCKET}'/*\"]}]}'"
         environment:
             AWS_ACCESS_KEY_ID: '${AWS_ACCESS_KEY_ID:-sail}'
             AWS_SECRET_ACCESS_KEY: '${AWS_SECRET_ACCESS_KEY:-password}'
             AWS_DEFAULT_REGION: '${AWS_DEFAULT_REGION:-us-east-1}'
             AWS_ENDPOINT_URL: 'http://rustfs:9000'
             AWS_BUCKET: '${AWS_BUCKET:-itam-web}'
+            AWS_SETTINGS_BUCKET: '${AWS_SETTINGS_BUCKET:-settings}'
         networks:
             - sail
     mailpit:

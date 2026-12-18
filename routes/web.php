@@ -25,5 +25,9 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
 
         Route::livewire('/change-password', 'pages::auth.change-password')
             ->name('password.change');
+
+        Route::livewire('/settings', 'settings::settings')
+            ->middleware('password.confirm')
+            ->name('settings');
     });
 });

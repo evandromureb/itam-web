@@ -11,6 +11,8 @@
 - Console: http://localhost:9001
 - Usuário/senha: `sail` / `password` (`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` no `.env`)
 - Bucket `itam-web` (`AWS_BUCKET`), criado automaticamente pelo serviço `rustfs-init` ao subir os containers
+- Bucket `settings` (`AWS_SETTINGS_BUCKET`, URL pública em `AWS_SETTINGS_URL`), com leitura anônima, também criado pelo `rustfs-init`
+- Uploads temporários do Livewire ficam no disco `local` (`LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK`), porque o navegador não resolve o host `rustfs`
 - `FILESYSTEM_DISK=s3` é o disco padrão; nos testes é `local` (`phpunit.xml`)
 
 ## Git hooks (Husky)

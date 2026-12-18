@@ -49,7 +49,10 @@ return [
         [
             'type' => 'item',
             'title' => 'Settings',
+            'heading' => 'Configurações do sistema',
+            'description' => 'Gerencie as preferências gerais, aparência, segurança e operação do sistema.',
             'icon' => 'cog-6-tooth',
+            'route' => 'settings',
         ],
         [
             'type' => 'item',
