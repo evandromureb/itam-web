@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Support\SecurityLog;
 use Illuminate\Support\Facades\Log;
@@ -31,7 +32,7 @@ test('lockouts are recorded', function (): void {
         ->set('email', $user->email)
         ->set('password', 'wrong-password');
 
-    foreach (range(1, $component->instance()::MAX_ATTEMPTS + 1) as $attempt) {
+    foreach (range(1, SystemSetting::current()->auth_max_attempts + 1) as $attempt) {
         $component->call('login');
     }
 
