@@ -12,6 +12,7 @@
 		<flux:main :data-content-centralizer="config('dashboard.config.content_centralizer') ? true : null">
 			{{ $slot }}
 		</flux:main>
+		<flux:toast position="top end" />
 		<x-layouts::dash.base.script />
 	</body>
 </html>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\SystemSetting;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -92,7 +93,7 @@ test('the lockout message tells how long the user has to wait', function (): voi
         ->set('email', $user->email)
         ->set('password', 'wrong-password');
 
-    foreach (range(1, $component->instance()::MAX_ATTEMPTS + 1) as $attempt) {
+    foreach (range(1, SystemSetting::current()->auth_max_attempts + 1) as $attempt) {
         $component->call('login');
     }
 
@@ -108,11 +109,11 @@ test('the lockout is lifted after the block window', function (): void {
         ->set('email', $user->email)
         ->set('password', 'wrong-password');
 
-    foreach (range(1, $component->instance()::MAX_ATTEMPTS) as $attempt) {
+    foreach (range(1, SystemSetting::current()->auth_max_attempts) as $attempt) {
         $component->call('login');
     }
 
-    $this->travel($component->instance()::DECAY_SECONDS + 1)->seconds();
+    $this->travel(SystemSetting::current()->auth_lockout_seconds + 1)->seconds();
 
     $component->set('password', 'password')
         ->call('login')
@@ -126,8 +127,8 @@ test('repeated lockouts block the user for progressively longer', function (): v
     $component = Livewire::test('pages::auth.login')
         ->set('email', $user->email)
         ->set('password', 'wrong-password');
-    $maxAttempts = $component->instance()::MAX_ATTEMPTS;
-    $decaySeconds = $component->instance()::DECAY_SECONDS;
+    $maxAttempts = SystemSetting::current()->auth_max_attempts;
+    $decaySeconds = SystemSetting::current()->auth_lockout_seconds;
 
     foreach (range(1, $maxAttempts) as $attempt) {
         $component->call('login');

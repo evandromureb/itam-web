@@ -15,6 +15,7 @@
 
 		@vite(['resources/css/app.css', 'resources/js/app.js'])
 
+		<x-layouts::dash.base.preferences />
 		@fluxAppearance
 		@livewireStyles
 	</head>
@@ -36,9 +37,7 @@
 		<main class="flex flex-1 items-center justify-center py-10">
 			<div class="w-full max-w-md space-y-6">
 				<div class="flex items-center justify-center gap-2 text-lg font-medium text-zinc-800 dark:text-white">
-					<span class="flex size-9 items-center justify-center rounded-lg bg-zinc-900 dark:bg-white/10">
-						<flux:icon.cube variant="mini" class="text-white" />
-					</span>
+					<x-layouts::dash.base.logo />
 					{{ config('app.name') }}
 				</div>
 

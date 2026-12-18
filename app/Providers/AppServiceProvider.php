@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Middleware\EnsureEmailIsConfirmed;
+use App\Models\SystemSetting;
 use App\Support\FailClosedUncompromisedVerifier;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -42,14 +43,24 @@ class AppServiceProvider extends ServiceProvider
 
         URL::forceHttps(app()->isProduction());
 
-        Password::defaults(fn (): Password => Password::min(10)
-            ->max(64)
-            ->letters()
-            ->mixedCase()
-            ->numbers()
-            ->symbols()
-            ->uncompromised(),
-        );
+        Password::defaults(function (): Password {
+            $settings = SystemSetting::currentOrNull();
+            $rule = Password::min($settings->password_min_length ?? 10)
+                ->max(64)
+                ->letters()
+                ->mixedCase()
+                ->numbers();
+
+            if ($settings->password_require_symbols ?? true) {
+                $rule->symbols();
+            }
+
+            if ($settings->password_check_uncompromised ?? true) {
+                $rule->uncompromised();
+            }
+
+            return $rule;
+        });
     }
 
     protected function configureLivewire(): void

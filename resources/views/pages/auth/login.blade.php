@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Support\AuthLimit;
 use App\Support\AuthRateLimiter;
@@ -14,10 +15,6 @@ use Livewire\Component;
 
 new #[Layout('layouts::auth')] class extends Component
 {
-    public const int MAX_ATTEMPTS = 5;
-
-    public const int DECAY_SECONDS = 60;
-
     public const int IP_MAX_ATTEMPTS = 20;
 
     public const int IP_DECAY_SECONDS = 600;
@@ -52,7 +49,7 @@ new #[Layout('layouts::auth')] class extends Component
         /** @var User $user */
         $user = Auth::getLastAttempted();
 
-        if ($loginOtp->isEnabled() || ! $user->hasVerifiedEmail()) {
+        if ($loginOtp->isEnabled() || ($loginOtp->requiresEmailConfirmation() && ! $user->hasVerifiedEmail())) {
             $loginOtp->start($user, $this->remember);
 
             $securityLog->info('auth.login.otp_challenge_sent', ['user_id' => $user->getKey()]);
@@ -72,7 +69,9 @@ new #[Layout('layouts::auth')] class extends Component
 
     private function accountLimit(): AuthLimit
     {
-        return new AuthLimit('login', $this->email.'|'.request()->ip(), self::MAX_ATTEMPTS, self::DECAY_SECONDS, progressive: true);
+        $settings = SystemSetting::current();
+
+        return new AuthLimit('login', $this->email.'|'.request()->ip(), $settings->auth_max_attempts, $settings->auth_lockout_seconds, progressive: $settings->auth_progressive_lockout);
     }
 
     private function ipLimit(): AuthLimit
@@ -117,8 +116,10 @@ new #[Layout('layouts::auth')] class extends Component
 		</flux:button>
 	</form>
 
-	<flux:text class="text-center">
-		{{ __("Don't have an account?") }}
-		<flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
-	</flux:text>
+	@if (\App\Models\SystemSetting::current()->allow_registration)
+		<flux:text class="text-center">
+			{{ __("Don't have an account?") }}
+			<flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
+		</flux:text>
+	@endif
 </div>

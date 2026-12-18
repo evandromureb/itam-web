@@ -26,7 +26,7 @@ class EnsureEmailIsConfirmed
     {
         $user = $request->user();
 
-        if (! $user instanceof User || $user->hasVerifiedEmail()) {
+        if (! $user instanceof User || $user->hasVerifiedEmail() || ! $this->loginOtp->requiresEmailConfirmation()) {
             return $next($request);
         }
 

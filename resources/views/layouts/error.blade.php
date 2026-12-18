@@ -32,14 +32,13 @@
 
 		@vite(['resources/css/app.css', 'resources/js/app.js'])
 
+		<x-layouts::dash.base.preferences />
 		@fluxAppearance
 	</head>
 	<body class="flex min-h-screen flex-col bg-zinc-50 p-6 antialiased sm:p-10 dark:bg-zinc-950" data-error-layout data-error-code="{{ $statusCode }}">
 		<header class="flex items-center justify-between">
 			<a href="{{ $homeUrl }}" class="inline-flex items-center gap-2 text-sm font-medium text-zinc-800 transition hover:opacity-80 dark:text-white">
-				<span class="flex size-8 items-center justify-center rounded-lg bg-zinc-900 dark:bg-white/10">
-					<flux:icon.cube variant="mini" class="text-white" />
-				</span>
+				<x-layouts::dash.base.logo size="size-8" />
 				<span>{{ config('app.name') }}</span>
 			</a>
 

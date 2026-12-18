@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ApplySystemSettings;
 use App\Http\Middleware\EnsureEmailIsConfirmed;
 use App\Http\Middleware\EnsureFullName;
 use Illuminate\Foundation\Application;
@@ -14,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(prepend: [
+            ApplySystemSettings::class,
+        ]);
+
         $middleware->alias([
             'full-name' => EnsureFullName::class,
             'email.confirmed' => EnsureEmailIsConfirmed::class,
