@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Notifications\EmailConfirmationOtpNotification;
 use App\Notifications\LoginOtpNotification;
@@ -18,7 +19,12 @@ class LoginOtp
 
     public function isEnabled(): bool
     {
-        return (bool) config('dashboard.otp.enabled', true);
+        return SystemSetting::currentOrNull()->otp_enabled ?? (bool) config('dashboard.otp.enabled', true);
+    }
+
+    public function requiresEmailConfirmation(): bool
+    {
+        return SystemSetting::currentOrNull()->require_email_verification ?? true;
     }
 
     public function length(): int

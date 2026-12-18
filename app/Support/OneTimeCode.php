@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
@@ -15,17 +16,17 @@ class OneTimeCode
 
     public function length(): int
     {
-        return (int) config('dashboard.otp.length', 6);
+        return SystemSetting::currentOrNull()->otp_length ?? (int) config('dashboard.otp.length', 6);
     }
 
     public function expiresInMinutes(): int
     {
-        return (int) config('dashboard.otp.expires_in', 5);
+        return SystemSetting::currentOrNull()->otp_expires_minutes ?? (int) config('dashboard.otp.expires_in', 5);
     }
 
     public function maxAttempts(): int
     {
-        return (int) config('dashboard.otp.max_attempts', 5);
+        return SystemSetting::currentOrNull()->otp_max_attempts ?? (int) config('dashboard.otp.max_attempts', 5);
     }
 
     public function issue(User $user, string $purpose): string

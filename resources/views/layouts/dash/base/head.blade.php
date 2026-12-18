@@ -8,6 +8,7 @@
 
 	@vite(['resources/css/app.css', 'resources/js/app.js'])
 
+	<x-layouts::dash.base.preferences />
 	@fluxAppearance
 	@livewireStyles
 </head>

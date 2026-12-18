@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Rules\FullName;
 use App\Support\AuthLimit;
@@ -7,6 +8,8 @@ use App\Support\AuthRateLimiter;
 use App\Support\LoginOtp;
 use App\Support\SecurityLog;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rules;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -35,8 +38,15 @@ new #[Layout('layouts::auth')] class extends Component
 
     public bool $accept_privacy = false;
 
+    public function mount(): void
+    {
+        abort_unless(SystemSetting::current()->allow_registration, 404);
+    }
+
     public function register(LoginOtp $loginOtp, AuthRateLimiter $rateLimiter, SecurityLog $securityLog): void
     {
+        abort_unless(SystemSetting::current()->allow_registration, 404);
+
         $attemptsLimit = new AuthLimit('register', (string) request()->ip(), self::MAX_ATTEMPTS, self::DECAY_SECONDS);
         $accountsLimit = new AuthLimit('register-accounts', (string) request()->ip(), self::ACCOUNTS_MAX_ATTEMPTS, self::ACCOUNTS_DECAY_SECONDS);
 
@@ -65,9 +75,18 @@ new #[Layout('layouts::auth')] class extends Component
 
         session()->forget('url.intended');
 
-        $loginOtp->start($user, false);
-
         $securityLog->info('auth.registered', ['user_id' => $user->getKey()]);
+
+        if (! $loginOtp->requiresEmailConfirmation()) {
+            Auth::login($user);
+            Session::regenerate();
+
+            $this->redirectRoute('dashboard', navigate: true);
+
+            return;
+        }
+
+        $loginOtp->start($user, false);
 
         $this->redirectRoute('login.otp', navigate: true);
     }
