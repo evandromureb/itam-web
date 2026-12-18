@@ -2,7 +2,6 @@
 
 use App\Models\User;
 use App\Support\OneTimeCode;
-use Illuminate\Support\Facades\Cache;
 
 test('codes are numeric with the configured length', function (): void {
     config(['dashboard.otp.length' => 8]);
@@ -13,13 +12,11 @@ test('codes are numeric with the configured length', function (): void {
 });
 
 test('codes are never stored in plain text', function (): void {
-    Cache::spy();
+    $user = User::factory()->create();
 
-    $code = resolve(OneTimeCode::class)->issue(User::factory()->create(), 'login');
+    $code = resolve(OneTimeCode::class)->issue($user, 'login');
 
-    Cache::shouldHaveReceived('put')->withArgs(
-        fn (string $key, mixed $value): bool => is_string($value) && ! str_contains($value, $code),
-    );
+    expect($user->fresh()->otp_code)->toBeString()->toHaveLength(64)->not->toContain($code);
 });
 
 test('a code can only be used once', function (): void {
