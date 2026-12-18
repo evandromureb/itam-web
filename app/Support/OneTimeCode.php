@@ -6,12 +6,10 @@ namespace App\Support;
 
 use App\Models\SystemSetting;
 use App\Models\User;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\Eloquent\Builder;
 
 class OneTimeCode
 {
-    private const int LOCK_SECONDS = 5;
-
     public function __construct(private readonly SecurityLog $securityLog) {}
 
     public function length(): int
@@ -33,61 +31,55 @@ class OneTimeCode
     {
         $length = $this->length();
         $code = str_pad((string) random_int(0, (10 ** $length) - 1), $length, '0', STR_PAD_LEFT);
-        $expiresAt = now()->addMinutes($this->expiresInMinutes());
 
-        Cache::forget($this->attemptsKey($user, $purpose));
-        Cache::put($this->cacheKey($user, $purpose), $this->hash($user, $purpose, $code), $expiresAt);
+        $user->forceFill([
+            'otp_code' => $this->hash($user, $purpose, $code),
+            'otp_created_at' => now(),
+            'otp_attempts' => 0,
+        ])->save();
 
         return $code;
     }
 
     public function verify(User $user, string $purpose, string $code): bool
     {
-        $lock = Cache::lock($this->cacheKey($user, $purpose).':lock', self::LOCK_SECONDS);
+        $consumed = $this->pendingCodeQuery($user)
+            ->where('otp_code', $this->hash($user, $purpose, $code))
+            ->update($this->clearedColumns());
 
-        if (! $lock->get()) {
-            return false;
-        }
-
-        try {
-            $hash = Cache::get($this->cacheKey($user, $purpose));
-
-            if (! is_string($hash)) {
-                return false;
-            }
-
-            if (! hash_equals($hash, $this->hash($user, $purpose, $code))) {
-                $this->registerFailedAttempt($user, $purpose);
-
-                return false;
-            }
-
-            $this->forget($user, $purpose);
-
+        if ($consumed === 1) {
             return true;
-        } finally {
-            $lock->release();
         }
+
+        if ($this->hasPendingCode($user, $purpose)) {
+            $this->registerFailedAttempt($user, $purpose);
+        }
+
+        return false;
     }
 
     public function hasPendingCode(User $user, string $purpose): bool
     {
-        return Cache::has($this->cacheKey($user, $purpose));
+        return $this->pendingCodeQuery($user)->exists();
     }
 
     public function forget(User $user, string $purpose): void
     {
-        Cache::forget($this->cacheKey($user, $purpose));
-        Cache::forget($this->attemptsKey($user, $purpose));
+        User::query()->whereKey($user->getKey())->update($this->clearedColumns());
+    }
+
+    public function hash(User $user, string $purpose, string $code): string
+    {
+        return hash_hmac('sha256', $purpose.'|'.$user->getKey().'|'.$code, (string) config('app.key'));
     }
 
     private function registerFailedAttempt(User $user, string $purpose): void
     {
-        $attemptsKey = $this->attemptsKey($user, $purpose);
+        $this->pendingCodeQuery($user)->increment('otp_attempts');
 
-        Cache::add($attemptsKey, 0, now()->addMinutes($this->expiresInMinutes()));
+        $attempts = (int) User::query()->whereKey($user->getKey())->value('otp_attempts');
 
-        if ((int) Cache::increment($attemptsKey) < $this->maxAttempts()) {
+        if ($attempts < $this->maxAttempts()) {
             return;
         }
 
@@ -99,18 +91,26 @@ class OneTimeCode
         ]);
     }
 
-    private function hash(User $user, string $purpose, string $code): string
+    /**
+     * @return Builder<User>
+     */
+    private function pendingCodeQuery(User $user): Builder
     {
-        return hash_hmac('sha256', $purpose.'|'.$user->getKey().'|'.$code, (string) config('app.key'));
+        return User::query()
+            ->whereKey($user->getKey())
+            ->whereNotNull('otp_code')
+            ->where('otp_created_at', '>', now()->subMinutes($this->expiresInMinutes()));
     }
 
-    private function cacheKey(User $user, string $purpose): string
+    /**
+     * @return array{otp_code: null, otp_created_at: null, otp_attempts: int}
+     */
+    private function clearedColumns(): array
     {
-        return 'otp:'.$purpose.':'.$user->getKey();
-    }
-
-    private function attemptsKey(User $user, string $purpose): string
-    {
-        return $this->cacheKey($user, $purpose).':attempts';
+        return [
+            'otp_code' => null,
+            'otp_created_at' => null,
+            'otp_attempts' => 0,
+        ];
     }
 }

@@ -50,8 +50,15 @@ new #[Layout('layouts::auth')] class extends Component
         $status = Password::reset(
             $this->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user) use ($securityLog): void {
+                if ($user->hasUsedPassword($this->password)) {
+                    throw ValidationException::withMessages([
+                        'password' => __('This password was used recently. Choose a different one.'),
+                    ]);
+                }
+
                 $user->forceFill([
                     'password' => $this->password,
+                    'force_password_change' => false,
                     'remember_token' => Str::random(60),
                 ])->save();
 

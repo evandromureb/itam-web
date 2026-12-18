@@ -266,5 +266,8 @@
   "Between 10 and 64 characters, with uppercase and lowercase letters, numbers and symbols.": "De 10 a 64 caracteres, com letras maiúsculas e minúsculas, números e símbolos.",
   "Use the code below to confirm your email address:": "Use o código abaixo para confirmar seu endereço de e-mail:",
   "Your email confirmation code": "Seu código de confirmação de e-mail",
-  "Your password has been changed. Please sign in again with your new password.": "Sua senha foi alterada. Faça login novamente com a nova senha."
+  "Your password has been changed. Please sign in again with your new password.": "Sua senha foi alterada. Faça login novamente com a nova senha.",
+  "This account is locked. Please contact the administrator.": "Esta conta está bloqueada. Entre em contato com o administrador.",
+  "This password was used recently. Choose a different one.": "Esta senha foi usada recentemente. Escolha outra.",
+  "You must change your password before continuing.": "Você precisa alterar sua senha antes de continuar."
 }

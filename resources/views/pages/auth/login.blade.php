@@ -49,7 +49,15 @@ new #[Layout('layouts::auth')] class extends Component
         /** @var User $user */
         $user = Auth::getLastAttempted();
 
-        if ($loginOtp->isEnabled() || ($loginOtp->requiresEmailConfirmation() && ! $user->hasVerifiedEmail())) {
+        if ($user->isLocked()) {
+            $securityLog->warning('auth.login.locked', ['user_id' => $user->getKey()]);
+
+            throw ValidationException::withMessages([
+                'email' => __('This account is locked. Please contact the administrator.'),
+            ]);
+        }
+
+        if ($loginOtp->isRequiredFor($user)) {
             $loginOtp->start($user, $this->remember);
 
             $securityLog->info('auth.login.otp_challenge_sent', ['user_id' => $user->getKey()]);

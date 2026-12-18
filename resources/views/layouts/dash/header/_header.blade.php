@@ -21,7 +21,7 @@
 		<flux:profile :initials="auth()->user()?->initials()" circle :chevron="false" aria-label="Account menu" />
 		<flux:menu>
 			<flux:menu.item icon="user">Profile</flux:menu.item>
-			<flux:menu.item icon="cog-6-tooth">Settings</flux:menu.item>
+			<flux:menu.item icon="cog-6-tooth" :href="route('preferences')" wire:navigate>{{ __('Preferências') }}</flux:menu.item>
 			<flux:menu.item icon="key" :href="route('password.change')" wire:navigate>{{ __('Change password') }}</flux:menu.item>
 			<flux:menu.separator />
 			<flux:menu.item icon="arrow-right-start-on-rectangle" :href="route('logout')" wire:navigate>Logout</flux:menu.item>
