@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -47,4 +48,20 @@ expect()->extend('toBeOne', function () {
 function something(): void
 {
     // ..
+}
+
+/**
+ * A password that satisfies the application's password policy.
+ */
+function strongPassword(): string
+{
+    return 'Kp9!vTz#2qLm';
+}
+
+/**
+ * The translated temporary lockout message up to the remaining time.
+ */
+function lockoutMessagePrefix(): string
+{
+    return Str::before(__('Too many attempts. For your security, access was temporarily blocked. Try again in :time.'), ':time');
 }

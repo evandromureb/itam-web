@@ -22,3 +22,15 @@ test('users can log out', function (): void {
 
     $this->assertGuest();
 });
+
+test('logging out invalidates the session', function (): void {
+    $this->withSession(['secret' => 'value']);
+    $sessionId = session()->getId();
+
+    Livewire::actingAs(User::factory()->create())
+        ->test('pages::auth.logout')
+        ->call('logout');
+
+    expect(session()->getId())->not->toBe($sessionId)
+        ->and(session('secret'))->toBeNull();
+});
